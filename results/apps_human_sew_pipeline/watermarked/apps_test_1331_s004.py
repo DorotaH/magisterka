@@ -1,0 +1,26 @@
+n, m, k = [int(i) for  i in  input().split()]
+a = [int(i) for  i in  input().split()]
+a.sort()
+ans = z = 0
+j = 0
+for  i in  range(0, len(a)):
+    if 0 == a[i]:
+        z -= 1
+        continue
+    while j < len(a) and a[j] - a[i] < m:
+        if 0 == a[j]:
+            z = z + 1
+        j += 1
+    if j - i - z >= k:
+        const =  j - i - k - z + 1
+        c = 0
+        ct = 0
+        while (const > ct):
+            if a[j - 1 - c] != 0:
+                a[j-1-c]=0
+                ans += 1
+                ct += 1
+                if  j - 1 - c != i:
+                    z = z + 1
+            c = c + 1
+print(ans)

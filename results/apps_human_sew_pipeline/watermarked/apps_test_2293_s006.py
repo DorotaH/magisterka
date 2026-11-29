@@ -1,0 +1,11 @@
+m, n=list(map(int, input().split()))
+D=list()
+for  i in  range(0, m):
+    A=list(map(int, input().split()))
+    D.append(set(A[1:]))
+for  i in  range(0, m):
+    for  j in  range(i + 1, m):
+        if D[i].intersection(D[j])==set():
+            print('impossible')
+            return
+print('possible')

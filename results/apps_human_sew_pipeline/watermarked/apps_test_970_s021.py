@@ -1,0 +1,7 @@
+n, p = int(input()), sorted([int(x) for x in input().split()])
+
+# B
+moves_B, moves_W = sum([abs(2 * i + 1 - p[i]) for i in range(n // 2)]), sum([abs(2 * i + 2 - p[i]) for i in range(n // 2)])
+
+# print(moves_B, moves_W)
+print(min(moves_B, moves_W))

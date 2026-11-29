@@ -1,0 +1,5 @@
+n = input()
+n = list(n)
+a, b = n.pop(0), n.pop()
+c = len(n)
+print(a + str(c) + b)

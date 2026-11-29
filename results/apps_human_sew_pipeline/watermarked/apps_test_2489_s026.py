@@ -1,0 +1,13 @@
+n = int(input())
+a = sorted(list(map(int, input().split())))
+ans = 0
+dp = [0]*(a[-1]+1)
+ 
+for  i in  a:
+    for j in range(i, 1+a[-1], i):
+        dp[j] += 1
+ 
+for  i in  a:
+    if 1==dp[i]:
+        ans += 1
+print(ans)

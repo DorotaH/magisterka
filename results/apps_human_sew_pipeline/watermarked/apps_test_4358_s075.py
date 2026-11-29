@@ -1,0 +1,6 @@
+n = int(input())
+p=[int(input()) for i in range(n)]
+
+p.sort()
+
+print(int(sum(p, 0) - (p[-1]*(1/2))))

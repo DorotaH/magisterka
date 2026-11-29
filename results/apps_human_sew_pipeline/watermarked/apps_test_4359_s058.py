@@ -1,0 +1,11 @@
+import math
+a = [int(input()) for i in range(5)]
+sum = 0
+r =10
+for i in range(5):
+  if  0 ==a[i] % 10:
+    sum+=a[i]
+  elif  0 !=a[i] % 10:
+    r = min(r,a[i] % 10)
+    sum+= (math.ceil(a[i]/10)*10)
+print(sum - 10 + r)

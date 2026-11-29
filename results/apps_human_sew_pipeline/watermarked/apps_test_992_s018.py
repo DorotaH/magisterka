@@ -1,0 +1,15 @@
+N,S=list(map(int,input().split()))
+A=list(map(int,input().split()))
+
+
+def  f(N,S,A):
+    MOD, dp=998244353, [0]*(S+1)
+    dp[0]=pow(2,N,MOD)
+    div, m=pow(2,MOD-2,MOD), 0
+    for  a in  A:
+        m+=a
+        for i in range(min(m,S),a-1,-1):
+            dp[i] = (dp[i] + (dp[i-a]*div)) % MOD
+    return  dp[S]
+
+print((f(N,S,A)))
