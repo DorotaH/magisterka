@@ -1,0 +1,6 @@
+n = int(input())
+string = input()
+numbers = string.split("0")
+a = "".join(str(len(x)) for x in numbers)
+a = int(a)
+print(a)

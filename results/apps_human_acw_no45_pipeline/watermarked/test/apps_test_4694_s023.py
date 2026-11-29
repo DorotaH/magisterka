@@ -1,0 +1,5 @@
+n = input()
+data = list(map(int, input().split()))
+data.sort(reverse=True)
+ans = sum(data[i] - data[i + 1] for i in range(len(data) - 1))
+print(ans)

@@ -1,0 +1,11 @@
+n, k, x = list(map(int, input().split()))
+a = [None] + list(map(int, input().split()))
+dp = [[-1] * (1 + n) for _ in range(1 + x)]
+dp[0][0] = 0
+for i in range(1, 1 + x):
+    for j in range(1, 1 + n):
+        dp[i][j] = max(dp[i - 1][j2] for j2 in range(max(0, j - k), j))
+        if dp[i][j] != -1:
+            dp[i][j] += a[j]
+ans = max(dp[x][j] for j in range(n - k + 1, 1 + n))
+print(ans)

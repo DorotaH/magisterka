@@ -1,0 +1,54 @@
+import sys
+read = sys.stdin.read
+
+
+def main():
+    def factorization(n):
+        arr = []
+        temp = n
+        for i in range(2, 1 + int(-(-n ** 0.5 // 1))):
+            if temp % i == 0:
+                cnt = 0
+                while temp % i == 0:
+                    cnt += 1
+                    temp //= i
+                arr.append([i, cnt])
+        if temp != 1:
+            arr.append([temp, 1])
+        if not arr:
+            arr.append([n, 1])
+        return arr
+
+    n = int(input())
+    if n == 1:
+        print(0)
+        return
+    ps = 101 * [1]
+    for i1 in range(2, 1 + n):
+        i1fac = factorization(i1)
+        for face in i1fac:
+            ps[face[0]] += face[1]
+    o3 = 0
+    o5 = 0
+    o15 = 0
+    o25 = 0
+    o75 = 0
+    for pse in ps:
+        o3 += 3 <= pse
+        o5 += 5 <= pse
+        o15 += 15 <= pse
+        o25 += 25 <= pse
+        o75 += 75 <= pse
+    r = o75
+    r += (o3 - 1) * o25
+    r += (o5 - 1) * o15
+    if o5 >= 2:
+        r += (o5 * (o5 - 1) // 2) * (o3 - 2)
+    print(r)
+
+
+def __starting_point():
+    main()
+
+
+__starting_point()

@@ -1,0 +1,7 @@
+n = int(input())
+A = list(range(1, 1 + n, 2))
+B = list(range(n - 2 if n % 2 else n - 1, 0, -2))
+C = list(range(2, 1 + n, 2))
+D = list(range(n - 1 if n % 2 else n - 2, 0, -2))
+ans = " ".join(map(str, B + A + C + D + [n]))
+print(ans)

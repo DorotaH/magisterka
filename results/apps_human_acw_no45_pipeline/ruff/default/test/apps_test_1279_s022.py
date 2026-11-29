@@ -1,0 +1,6 @@
+n, m = list(map(int, input().split()))
+ai = list(map(int, input().split()))
+bi = list(map(int, input().split()))
+num = sum(int(ai[i] % 2) for i in range(n))
+num2 = sum(int(bi[i] % 2) for i in range(m))
+print(min(num, m - num2) + min(n - num, num2))

@@ -12,14 +12,38 @@ files.
 
 ```bash
 python watermarking/run_watermarking_sew.py --input path/to/input.py --output path/to/watermarked
-python watermarking/run_watermarking_acw.py --input path/to/input.py --output path/to/watermarked --variant acw_notab
 ```
 
 For directory input, pass directory paths to both flags. SEW accepts `--key`
-as a hexadecimal key. ACW calls `one_rule_format.single_process_file` from the
-ACW repository for each rule and requires the Sourcery CLI with an
-authenticated session. ACW supports `acw_notab` and `acw_full` (the latter
-includes rule 45, tabs). Reports are JSON Lines files.
+as a hexadecimal key. For ACW research runs, use the original repository's
+`WatermarkInjector` through the combined pipeline below; it requires the
+Sourcery CLI with an authenticated session.
+
+### ACW research pipeline
+
+The combined script preserves the original input and writes separate copies
+for the ACW watermark, Ruff default, and Ruff strict stages. It applies the
+upstream ACW injector to whole directories, then saves a per-file fixed-point
+comparison for the original, watermarked, and Ruff-formatted versions. It uses
+ACW's default seed and transform count unless overridden; the upstream
+`WatermarkInjector` itself excludes rules 5 and 10.
+
+```bash
+python scripts/run_acw_pipeline.py \
+  --input source_data/apps/python_solutions \
+  --output results/apps500_acw_pipeline
+```
+
+The output directory must not already exist. It contains `original/`,
+`watermarked/`, `ruff/default/`, `ruff/strict/`, `detections/`, and
+`run_info.json`. Detection JSONL files contain one entry per Python file;
+`status: error` rows have no binary verdict. ACW and Ruff failures are recorded
+separately under `errors/`. The ACW changes add error reporting and connect
+`refactor.py` to its existing `one_rule_format.reformatting_process`; they do
+not change the transformation definitions. To exclude an ACW transform without
+editing its rule implementation, pass `--exclude-rule ID` (for example,
+`--exclude-rule 45`). Ruff parse failures are recorded per file; the other
+files and the remaining pipeline stages continue.
 
 ## Detection
 
@@ -29,12 +53,12 @@ detections use `positive: 1`; negative detections or insufficient evidence use
 
 ```bash
 python detection/run_detection_sew.py --input path/to/watermarked.py --output sew-detection.jsonl
-python detection/run_detection_acw.py --input path/to/watermarked.py --output acw-detection.jsonl --variant acw_notab
 ```
 
-SEW accepts the same hexadecimal `--key` used for embedding. ACW detection uses
-the selected transform's fixed-point behavior, supports `acw_notab` and
-`acw_full`, and requires the Sourcery CLI/session.
+SEW accepts the same hexadecimal `--key` used for embedding. The old standalone
+ACW wrappers have been removed; use the combined pipeline above for ACW
+watermarking and per-file fixed-point reports using the original
+`WatermarkInjector` flow.
 
 ## Ruff formatting
 

@@ -1,0 +1,13 @@
+N, K, Q = map(int, input().split())
+
+score = [K - Q] * N
+
+for _ in range(Q):
+    temp = int(input())
+    score[temp - 1] += 1
+
+for j in score:
+    if 0 < j:
+        print('Yes')
+    else:
+        print('No')

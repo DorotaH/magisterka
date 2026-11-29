@@ -1,0 +1,26 @@
+import math, string, itertools, fractions, heapq, collections, re, array, bisect, sys, random, time, copy, bisect
+
+# from operator import itemgetter
+# from heapq import heappush, heappop
+# import numpy as np
+# from scipy.sparse.csgraph import shortest_path, floyd_warshall, dijkstra, bellman_ford, johnson
+# from scipy.sparse import csr_matrix
+# from decimal import Decimal, ROUND_HALF_UP, ROUND_HALF_EVEN
+import sys
+
+sys.setrecursionlimit(10**7)
+inf = 10**20
+mod = 7 + 10**9
+
+stdin = sys.stdin
+
+ni = lambda: int(ns())
+nf = lambda: float(ns())
+na = lambda: list(map(int, stdin.readline().split()))
+nb = lambda: list(map(float, stdin.readline().split()))
+ns = lambda: stdin.readline().rstrip()  # ignore trailing spaces
+
+A, B, C, D = na()
+t = C // B if C % B == 0 else C // B + 1
+a = A // D if A % D == 0 else 1 + A // D
+print("Yes") if t <= a else print("No")

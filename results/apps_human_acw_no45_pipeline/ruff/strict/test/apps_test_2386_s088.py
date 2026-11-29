@@ -1,0 +1,5 @@
+n = int(input())
+(*a,) = map(int, input().split())
+b = sorted([x - i for i, x in enumerate(a)])
+ans = sum(abs(x - b[n // 2]) for x in b)
+print(ans)

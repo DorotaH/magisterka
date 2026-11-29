@@ -1,0 +1,10 @@
+def solve(n):
+    if 10 > n:
+        return 1
+    a = str(n)
+    b = int(a[1:])
+    return 10 ** (len(a) - 1) - b
+
+
+n = int(input())
+print(solve(n))

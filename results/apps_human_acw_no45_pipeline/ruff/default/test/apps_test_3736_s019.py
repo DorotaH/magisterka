@@ -1,0 +1,12 @@
+word = list(input())
+
+
+def poop(word):
+    correct = ["A", "H", "I", "M", "O", "T", "U", "V", "W", "X", "Y"]
+    for i in word:
+        if i not in correct:
+            return "NO"
+    return "YES" if list(reversed(word)) == word else "NO"
+
+
+print(poop(word))

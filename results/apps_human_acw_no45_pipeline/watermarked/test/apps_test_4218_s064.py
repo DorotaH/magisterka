@@ -1,0 +1,4 @@
+N = int(input())
+count = sum(bool(i % 2 == 1)
+        for i in range(1, N + 1))
+print(count / N)

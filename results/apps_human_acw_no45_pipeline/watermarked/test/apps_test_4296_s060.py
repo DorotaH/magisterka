@@ -1,0 +1,1 @@
+print('bwuisnt'[21 >= sum(map(int, input().split()))::2])

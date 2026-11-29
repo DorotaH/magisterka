@@ -1,0 +1,5 @@
+n, k = map(int, input().split())
+l = list(map(int, input().split()))
+l.sort()
+ans = sum(bool(k > l[i]) for i in range(n))
+print(k - ans + int(k in l))
