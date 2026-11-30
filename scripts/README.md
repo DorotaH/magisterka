@@ -60,7 +60,68 @@ ACW wrappers have been removed; use the combined pipeline above for ACW
 watermarking and per-file fixed-point reports using the original
 `WatermarkInjector` flow.
 
-## Ruff formatting
+## Ruff attack experiment
+
+The ACW pipeline runs all three Ruff conditions in one invocation on both the
+original and ACW-watermarked corpus: `format`, `fix`, and `fix_format` (lint
+autofixes followed by formatting). It uses the strict rule set for `check
+--fix`; there is no default/strict comparison. Unsafe fixes are disabled. The
+output includes Ruff version, one pre-condition JSON scan over both input
+corpora (`code` plus a non-null `fix` object identifies fixable findings), post-condition JSON
+diagnostics, parse errors, and ACW fixed-point detections for every variant.
+
+```bash
+python scripts/run_acw_pipeline.py \
+  --input results/apps500_acw_pipeline/original \
+  --watermarked-input results/apps500_acw_pipeline/watermarked \
+  --output results/apps500_ruff_experiment
+```
+
+This reuses existing ACW watermarking and skips re-embedding. If starting from
+raw generations, omit `--watermarked-input`; the pipeline will watermark the
+input first. `detections/original.jsonl` is the baseline false-positive
+check; the `detections/{condition}_{original,watermarked}.jsonl` reports cover
+the three Ruff conditions. `ruff_diagnostics/` preserves Ruff's JSON findings.
+Run APPS tests on `ruff/{fix,fix_format}/watermarked/` if these fixes are to be
+treated as enabled transformations in the experiment.
+
+For the rule ablation, first collect the set of fixable codes with one Ruff
+JSON scan on the unmodified corpus (restrict to the codes that are enabled by
+`ruff.strict.toml`):
+
+```bash
+ruff check --config scripts/formatting/config/ruff.strict.toml \
+  --output-format json results/apps500_acw_pipeline/watermarked \
+  > results/ruff_ablation_findings.json
+```
+
+For each distinct code with `fixable: true`, make a fresh copy of the same
+watermarked corpus, run `ruff check --isolated --select CODE --fix-only --fixable CODE`
+on that copy (without `--unsafe-fixes`), then run ACW detection on that whole
+copy using the existing pipeline's ACW fixed-point detector. Always start
+each rule from the same baseline; do not chain rule fixes. The report should
+count changed files, and among those detected before the rule, count detection
+losses; impact is `(changed files / corpus size) * (detection losses / changed
+files that were detected before)`. For SEW, also report the change in p-value
+and hit count. This scan plus per-rule detector passes is the only extra ACW
+work required after the main three-condition run; no ACW re-embedding is
+needed. Record the exact Ruff version and keep `--unsafe-fixes` off.
+
+The grouped-first workflow is automated by `scripts/run_ruff_ablation.py`.
+It creates a separate candidate for each Ruff family, applies only fixes from
+that family, runs one ACW detection pass on the candidate, and ranks groups by
+the impact formula above. Refine harmful groups to individual rules with
+`--level rules --families SIM C4` (replace those family names with the groups
+that ranked as harmful). Candidates and JSONL rankings are written under
+`<experiment>/ablation/`.
+
+```bash
+python3 scripts/run_ruff_ablation.py --experiment results/apps500_ruff_experiment
+python3 scripts/run_ruff_ablation.py --experiment results/apps500_ruff_experiment \
+  --level rules --families SIM C4
+```
+
+## Ruff command wrappers (legacy)
 
 Both commands take `--input` as a file or directory and `--output` as a
 directory. Original filenames and directory structure are preserved. Actions

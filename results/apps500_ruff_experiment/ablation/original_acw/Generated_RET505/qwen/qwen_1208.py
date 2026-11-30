@@ -1,0 +1,37 @@
+def find_pocket(n, m, x, y, vx, vy):
+	if vx == 0:
+		if vy == -1:
+			return (x, 0)
+		if vy == 1:
+			return (x, m)
+		return -1
+	if vy == 0:
+		if vx == 1:
+			return (n, y)
+		if vx == -1:
+			return (0, y)
+		return -1
+	if (0 < vx and 0 < vy) or (0 > vx and 0 > vy):
+		if x + n * vy <= y:
+			return (0, y + n * vy)
+		if x + m * vx <= x:
+			return (x + m * vx, 0)
+		return -1
+	if x + n * vy >= y:
+		return (n, y + n * vy)
+	if x + m * vx >= x:
+		return (x + m * vx, m)
+	return -1
+
+
+# Read input
+n, m, x, y, vx, vy = map(int, input().split())
+
+# Find the pocket
+result = find_pocket(n, m, x, y, vx, vy)
+
+# Print the result
+if result == -1:
+	print(-1)
+else:
+	print(result[0], result[1])

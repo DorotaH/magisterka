@@ -161,35 +161,69 @@ def resolve_ruff(value: str | None) -> str:
     return found
 
 
-def format_directory(ruff: str, profile: str, directory: Path) -> dict[str, list[dict[str, Any]]]:
-    config = ROOT / "scripts/formatting/config" / f"ruff.{profile}.toml"
-    command = [ruff, "format", "--config", str(config), str(directory)]
-    result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
-    output = (result.stdout or "") + "\n" + (result.stderr or "")
+def format_directory(ruff: str, condition: str, directory: Path,
+                     diagnostics_report: Path) -> dict[str, list[dict[str, Any]]]:
+    # The strict file is the experiment's fixed lint rule set, not a profile.
+    config = ROOT / "scripts/formatting/config/ruff.strict.toml"
+    commands = []
+    if condition in ("fix", "fix_format"):
+        commands.append([ruff, "check", "--config", str(config), "--fix", str(directory)])
+    if condition in ("format", "fix_format"):
+        commands.append([ruff, "format", "--config", str(config), str(directory)])
     failures: dict[str, list[dict[str, Any]]] = {}
-    for line in output.splitlines():
-        match = re.search(r"error: Failed to parse (.*):(\d+):(\d+): (.+)$", line)
-        if not match:
-            continue
-        path = Path(match.group(1))
-        try:
-            relative = path.resolve().relative_to(directory.resolve()).as_posix()
-        except ValueError:
-            relative = path.name
-        failures.setdefault(relative, []).append({
-            "file": relative, "stage": f"ruff_{profile}", "status": "error",
-            "line": int(match.group(2)), "column": int(match.group(3)),
-            "error": match.group(4),
-        })
-    if result.returncode and not failures:
-        detail = output.strip() or f"exit code {result.returncode}"
-        raise RuntimeError(f"Ruff {profile} failed: {detail[-4000:]}")
+    for command in commands:
+        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
+        output = (result.stdout or "") + "\n" + (result.stderr or "")
+        for line in output.splitlines():
+            match = re.search(r"error: Failed to parse (.*):(\d+):(\d+): (.+)$", line)
+            if match:
+                path = Path(match.group(1))
+                try:
+                    relative = path.resolve().relative_to(directory.resolve()).as_posix()
+                except ValueError:
+                    relative = path.name
+                failures.setdefault(relative, []).append({
+                    "file": relative, "stage": f"ruff_{condition}", "status": "error",
+                    "line": int(match.group(2)), "column": int(match.group(3)),
+                    "error": match.group(4),
+                })
+        if (result.returncode not in (0, 1) and not failures) or (
+                result.returncode == 1 and "check" not in command):
+            detail = output.strip() or f"exit code {result.returncode}"
+            raise RuntimeError(f"Ruff {condition} failed: {detail[-4000:]}")
+    # Capture diagnostics once, before/after fixes according to the requested stage.
+    check_command = [ruff, "check", "--config", str(config), "--output-format", "json", str(directory)]
+    checked = subprocess.run(check_command, cwd=ROOT, capture_output=True, text=True, check=False)
+    try:
+        diagnostics = json.loads(checked.stdout or "[]")
+    except json.JSONDecodeError:
+        diagnostics = []
+    write_jsonl(diagnostics_report, [{"condition": condition, "diagnostic": item}
+                                     for item in diagnostics])
     return failures
+
+
+def collect_initial_diagnostics(ruff: str, directories: list[Path], report: Path) -> None:
+    """Record the fixable Ruff rules present before any experiment condition."""
+    config = ROOT / "scripts/formatting/config/ruff.strict.toml"
+    command = [ruff, "check", "--config", str(config), "--output-format", "json",
+               *(str(directory) for directory in directories)]
+    result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
+    if result.returncode not in (0, 1):
+        detail = (result.stderr or result.stdout or f"exit code {result.returncode}").strip()
+        raise RuntimeError(f"Initial Ruff scan failed: {detail[-4000:]}")
+    try:
+        diagnostics = json.loads(result.stdout or "[]")
+    except json.JSONDecodeError as error:
+        raise RuntimeError("Initial Ruff scan did not return valid JSON") from error
+    write_jsonl(report, diagnostics)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", required=True, type=Path, help="Directory containing original .py files")
+    parser.add_argument("--watermarked-input", type=Path,
+                        help="Reuse an existing ACW-watermarked directory; skips re-embedding")
     parser.add_argument("--output", required=True, type=Path, help="New output directory; must not already exist")
     parser.add_argument("--seed", type=int, default=42, help="ACW seed (same default as refactor.py)")
     parser.add_argument("--transforms", type=int, default=46,
@@ -205,6 +239,11 @@ def main() -> int:
     output = args.output.resolve()
     if not source.is_dir():
         parser.error(f"--input must be a directory: {source}")
+    watermarked_source = args.watermarked_input.resolve() if args.watermarked_input else None
+    if watermarked_source and not watermarked_source.is_dir():
+        parser.error(f"--watermarked-input must be a directory: {watermarked_source}")
+    if watermarked_source and set(relative_py_files(source)) != set(relative_py_files(watermarked_source)):
+        parser.error("--input and --watermarked-input must contain the same relative .py files")
     if source == output or source in output.parents:
         parser.error("--output must not be inside --input")
     if output.exists():
@@ -230,7 +269,10 @@ def main() -> int:
             "excluded_rule_ids": excluded_rules,
             "batch": args.batch,
             "ruff_executable": ruff,
-            "ruff_profiles": ["default", "strict"],
+            "ruff_conditions": ["format", "fix", "fix_format"],
+            "ruff_version": subprocess.run([ruff, "--version"], capture_output=True, text=True,
+                                             check=False).stdout.strip(),
+            "unsafe_fixes": False,
             "detection": "byte equality before/after one application of the same ACW injector",
             "pipeline_status": "in_progress",
         }
@@ -248,12 +290,25 @@ def main() -> int:
         copy_tree(original_dir, watermarked_dir)
 
         # The original ACW injector applies its selected rules to a directory.
-        # Comparing input with this output is the original-code fixed-point check.
-        embedding_errors = apply_acw_with_errors(
-            injector, watermarked_dir, "embedding", errors_report, all_errors
+        embedding_errors = {}
+        if watermarked_source:
+            shutil.rmtree(watermarked_dir)
+            copy_tree(watermarked_source, watermarked_dir)
+            run_info["watermarked_input_reused"] = str(watermarked_source)
+            detect_stage(injector, original_dir,
+                         output / "detections/original.jsonl", "original", output,
+                         errors_report, all_errors)
+        else:
+            embedding_errors = apply_acw_with_errors(
+                injector, watermarked_dir, "embedding", errors_report, all_errors
+            )
+            compare_files(original_dir, watermarked_dir,
+                          output / "detections/original.jsonl", "original", embedding_errors)
+
+        collect_initial_diagnostics(
+            ruff, [original_dir, watermarked_dir],
+            output / "ruff_diagnostics/initial_findings.jsonl",
         )
-        compare_files(original_dir, watermarked_dir,
-                      output / "detections/original.jsonl", "original", embedding_errors)
 
         # Reapplying ACW to a watermarked copy tests the same idempotence condition
         # used by refactor.py's generated-code branch.
@@ -261,24 +316,27 @@ def main() -> int:
                      output / "detections/watermarked.jsonl", "watermarked", output,
                      errors_report, all_errors)
 
-        for profile in ("default", "strict"):
-            ruff_dir = output / "ruff" / profile
-            copy_tree(watermarked_dir, ruff_dir)
-            try:
-                ruff_errors_by_file = format_directory(ruff, profile, ruff_dir)
-            except Exception as error:
-                ruff_errors = output / "errors/ruff_errors.jsonl"
-                all_ruff_errors.append({"stage": f"ruff_{profile}", "status": "error",
-                                        "error": f"{type(error).__name__}: {error}"})
-                write_jsonl(ruff_errors, all_ruff_errors)
-                raise
-            for file_errors in ruff_errors_by_file.values():
-                all_ruff_errors.extend(file_errors)
-            write_jsonl(output / "errors/ruff_errors.jsonl", all_ruff_errors)
-            detect_stage(injector, ruff_dir,
-                         output / f"detections/ruff_{profile}.jsonl",
-                         f"ruff_{profile}", output, errors_report, all_errors,
-                         ruff_errors_by_file)
+        for condition in ("format", "fix", "fix_format"):
+            for label, source_dir in (("original", original_dir), ("watermarked", watermarked_dir)):
+                variant = output / "ruff" / condition / label
+                copy_tree(source_dir, variant)
+                try:
+                    ruff_errors_by_file = format_directory(
+                        ruff, condition, variant,
+                        output / f"ruff_diagnostics/{condition}_{label}.jsonl",
+                    )
+                except Exception as error:
+                    all_ruff_errors.append({"stage": f"ruff_{condition}_{label}", "status": "error",
+                                            "error": f"{type(error).__name__}: {error}"})
+                    write_jsonl(output / "errors/ruff_errors.jsonl", all_ruff_errors)
+                    raise
+                for file_errors in ruff_errors_by_file.values():
+                    all_ruff_errors.extend(file_errors)
+                write_jsonl(output / "errors/ruff_errors.jsonl", all_ruff_errors)
+                detect_stage(injector, variant,
+                             output / f"detections/{condition}_{label}.jsonl",
+                             f"{condition}_{label}", output, errors_report, all_errors,
+                             ruff_errors_by_file)
         run_info["pipeline_status"] = "complete"
         run_info_path.write_text(
             json.dumps(run_info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
