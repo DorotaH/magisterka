@@ -36,21 +36,36 @@ def main() -> int:
         shutil.copytree(source, candidate)
         try:
             injector.apply(str(candidate))
-            errors = {Path(row["file"]).resolve() for row in injector.operation_errors
-                      if row.get("file")}
+            errors = set()
+            for row in injector.operation_errors:
+                raw_path = row.get("file")
+                if not raw_path:
+                    continue
+                try:
+                    relative = Path(raw_path).resolve().relative_to(candidate.resolve())
+                except ValueError:
+                    continue
+                errors.add(relative.as_posix())
         except Exception as error:
-            errors = set(files)
+            errors = {path.relative_to(source).as_posix() for path in files}
             fatal_error = f"{type(error).__name__}: {error}"
         else:
             fatal_error = None
         candidate_files = {path.relative_to(candidate): path for path in candidate.rglob("*.py")}
         for source_file in files:
             relative = source_file.relative_to(source)
-            changed = source_file.read_bytes() != candidate_files[relative].read_bytes()
-            row = {"file": relative.as_posix(), "status": "ok", "positive": int(not changed),
-                   "unchanged": not changed}
-            if source_file in errors:
-                row.update(status="error", positive=None, error=fatal_error or "ACW operation error")
+            relative_name = relative.as_posix()
+            candidate_file = candidate_files.get(relative)
+            if candidate_file is None:
+                row = {"file": relative_name, "status": "error", "positive": None,
+                       "error": "file missing after ACW operation"}
+            elif relative_name in errors:
+                row = {"file": relative_name, "status": "error", "positive": None,
+                       "error": fatal_error or "ACW operation error"}
+            else:
+                changed = source_file.read_bytes() != candidate_file.read_bytes()
+                row = {"file": relative_name, "status": "ok", "positive": int(not changed),
+                       "unchanged": not changed}
             rows.append(row)
     write_jsonl(report, rows)
     print(json.dumps({"files": len(rows), "detected": sum(r.get("positive") == 1 for r in rows),
