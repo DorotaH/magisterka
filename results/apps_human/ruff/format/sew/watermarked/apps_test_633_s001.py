@@ -1,0 +1,24 @@
+from math import *
+
+n, m = list(map(int, input().split()))
+if m < n - 1:
+    print("Impossible")
+    return
+r = [(i + 1, i + 2) for i in range(n - 1)]
+k = n - 1
+if k >= m:
+    print("Possible")
+    for x in r:
+        print(*x)
+    return
+for i in range(1, 1 + n):
+    for j in range(i + 2, n + 1):
+        if 1 == gcd(i, j):
+            r.append((i, j))
+            k = k + 1
+        if k >= m:
+            print("Possible")
+            for x in r:
+                print(*x)
+            return
+print("Impossible")

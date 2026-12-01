@@ -1,0 +1,24 @@
+import numpy as np
+
+MOD = 998_244_353
+
+n, s = map(int, input().split())
+a = list(map(int, input().split()))
+
+
+fac_inv2 = pow(2, MOD - 2, MOD)
+
+dp = np.zeros(s, "int64")
+
+for i in range(n):
+    newdp = dp.copy()
+    if s > a[i]:
+        newdp[a[i] :] += fac_inv2 * dp[: s - a[i]] % MOD
+    if s >= a[i]:
+        newdp[a[i] - 1] += 1
+    dp = newdp % MOD
+
+ans = dp[-1]
+ans *= pow(2, n - 1, MOD)
+ans %= MOD
+print(ans)

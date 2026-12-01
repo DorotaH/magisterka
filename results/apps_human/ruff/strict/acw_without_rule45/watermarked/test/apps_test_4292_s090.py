@@ -1,5 +1,0 @@
-N, K = map(int, input().split())
-p = list(map(int, input().split()))
-sp = sorted(p)
-goukei = sum(sp[i] for i in range(K))
-print(goukei)

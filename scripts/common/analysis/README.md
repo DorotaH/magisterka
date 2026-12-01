@@ -20,7 +20,6 @@ The script uses Python's standard library and writes generated tables under
 - `problem_consistency.csv` — outcome triplets for each problem ID; it does not replace the individual sample rows.
 - `line_count_bands.csv` — outcomes by original-code line-count band.
 - `watermark_operations.csv` — embed success, failure, changed, and unchanged counts.
-- `ruff_profile_comparison.csv` — byte-level and detection-outcome comparison of Ruff default and strict.
 - `analysis_report.md` — high-level summary.
 
-Blank lines are included in line counts because ACW/SEW can watermark them; comment-only lines are excluded. McNemar p-values are unclustered and unadjusted for the 32 comparisons, so interpret them alongside the problem-ID cluster-bootstrap intervals. Line-count bands are descriptive, not a causal test.
+Blank lines are included in line counts because ACW/SEW can watermark them; comment-only lines are excluded. McNemar p-values are unclustered and unadjusted for the 20 comparisons, so interpret them alongside the problem-ID cluster-bootstrap intervals. Line-count bands are descriptive, not a causal test.

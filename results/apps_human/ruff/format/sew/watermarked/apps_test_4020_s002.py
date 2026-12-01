@@ -1,0 +1,6 @@
+h1, m1 = list(map(int, input().split(":")))
+h2, m2 = list(map(int, input().split(":")))
+
+t1, t2 = h1 * 60 + m1, h2 * 60 + m2
+mid = (t1 + t2) // 2
+print(f"{mid // 60:02}:{mid % 60:02}")

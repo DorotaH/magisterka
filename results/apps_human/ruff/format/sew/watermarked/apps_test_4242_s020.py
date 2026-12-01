@@ -1,0 +1,7 @@
+a, b, k = (int(i) for i in input().split())
+list_ComDiv = list()
+for i in range(1, min(a, b) + 1):
+    if 0 == a % i and 0 == b % i:
+        list_ComDiv.append(i)
+list_ans = sorted(list_ComDiv, reverse=True)
+print(list_ans[k - 1])

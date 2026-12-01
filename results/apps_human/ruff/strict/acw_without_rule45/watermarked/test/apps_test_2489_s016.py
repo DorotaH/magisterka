@@ -1,9 +1,0 @@
-n = int(input())
-a = sorted(map(int, input().split()))
-s = [0] * (m := 1 + a[-1])
-for x in a:
-    s[x] += 1
-for x in a:
-    for j in range(2 * x, m, x):
-        s[j] = 0
-print(s.count(1))

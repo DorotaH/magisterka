@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import shutil
 import subprocess
 import sys
@@ -41,8 +40,8 @@ def main() -> int:
     args = parser.parse_args()
     experiment = args.experiment.resolve()
     base = experiment / "watermarked/acw/with_rule45"
-    findings_path = experiment / "metadata/runs/ruff_experiment/ruff_diagnostics/initial_findings.jsonl"
-    baseline_path = experiment / "detections/watermarked/acw/ruff_experiment.jsonl"
+    findings_path = experiment / "metadata/ruff/initial_findings_with_rule45.jsonl"
+    baseline_path = experiment / "detections/watermarked/acw/with_rule45.jsonl"
     for required in (base, findings_path, baseline_path):
         if not required.exists():
             parser.error(f"Required experiment input is missing: {required}")
@@ -67,7 +66,8 @@ def main() -> int:
                 if row.get("status") == "ok"}
     output_root = experiment / "ablation/ruff_fix"
     output_root.mkdir(parents=True, exist_ok=True)
-    summary = []
+    ablations = []
+    detect_args = []
     for key, codes in sorted(candidates.items()):
         candidate = output_root / args.level / key / "watermarked"
         if candidate.exists():
@@ -83,22 +83,38 @@ def main() -> int:
         candidate_files = {p.relative_to(candidate): p for p in candidate.rglob("*.py")}
         changed = {relative.as_posix() for relative, path in base_files.items()
                    if relative in candidate_files and path.read_bytes() != candidate_files[relative].read_bytes()}
-        detection_path = output_root / args.level / key / "acw_detections.jsonl"
-        detect_command = [sys.executable, str(ROOT / "scripts/acw/detection/run_detection_acw.py"),
-                          "--input", str(candidate), "--output", str(detection_path),
-                          "--seed", str(args.seed), "--transforms", str(args.transforms),
-                          "--batch", str(args.batch)]
-        detected = subprocess.run(detect_command, cwd=ROOT, capture_output=True, text=True, check=False)
-        if detected.returncode not in (0, 1):
-            raise RuntimeError(f"ACW detection for {key} failed: {detected.stderr[-3000:]}")
+        detection_label = f"{args.level}/{key}/acw_detections"
+        detection_path = output_root / f"{detection_label}.jsonl"
+        detect_args.extend(("--input", f"{detection_label}={candidate}"))
+        ablations.append({"key": key, "codes": codes,
+                          "detection_path": detection_path, "changed": changed,
+                          "corpus_files": len(base_files)})
+
+    # Detect every same-configuration ablation in one ACW/Sourcery startup.
+    detect_command = [
+        sys.executable, str(ROOT / "scripts/acw/detection/run_detection_acw_batch.py"),
+        "--output-dir", str(output_root), "--seed", str(args.seed),
+        "--transforms", str(args.transforms), "--batch", str(args.batch), *detect_args,
+    ]
+    detected = subprocess.run(detect_command, cwd=ROOT, capture_output=True, text=True, check=False)
+    if detected.returncode != 0:
+        detail = (detected.stderr or detected.stdout or f"exit code {detected.returncode}").strip()
+        raise RuntimeError(f"ACW batch detection failed: {detail[-3000:]}")
+
+    summary = []
+    for ablation in ablations:
+        key = ablation["key"]
+        codes = ablation["codes"]
+        changed = ablation["changed"]
+        detection_path = ablation["detection_path"]
         after = {row["file"]: row.get("positive") for row in load_jsonl(detection_path)
                  if row.get("status") == "ok"}
         previously_detected = {file for file in changed if baseline.get(file) == 1}
         losses = sum(after.get(file) == 0 for file in previously_detected)
         harm = losses / len(previously_detected) if previously_detected else None
-        reach = len(changed) / len(base_files) if base_files else 0
+        reach = len(changed) / ablation["corpus_files"] if ablation["corpus_files"] else 0
         summary.append({"level": args.level, "candidate": key, "rules": codes,
-                        "changed_files": len(changed), "corpus_files": len(base_files),
+                        "changed_files": len(changed), "corpus_files": ablation["corpus_files"],
                         "changed_previously_detected": len(previously_detected),
                         "detection_losses": losses, "reach": reach,
                         "harm_fraction": harm,

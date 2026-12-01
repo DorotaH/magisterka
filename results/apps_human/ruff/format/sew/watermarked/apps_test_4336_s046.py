@@ -1,0 +1,7 @@
+W, H, x, y = map(int, input().split())
+S, ans = W * H / 2, 0
+
+if x == W / 2 and y == H / 2:
+    ans = 1
+
+print(" ".join(map(str, [S, ans])))

@@ -1,0 +1,6 @@
+kk = lambda: map(int, input().split())
+k2 = lambda: map(lambda x: int(x) - 1, input().split())
+ll = lambda: list(kk())
+n = int(input())
+ls = ll()
+print((ls[2] ^ min(ls)) + 2)

@@ -1,0 +1,4 @@
+n, l = int(input()), list(map(int, input().split()))
+l.sort()
+
+print(("Yes" if l[-1] < sum(l[: n - 1], 0) else "No"))

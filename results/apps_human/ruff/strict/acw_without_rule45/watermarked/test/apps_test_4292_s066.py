@@ -1,5 +1,0 @@
-k, n = map(int, input().split())
-p = list(map(int, input().split()))
-p.sort()
-ans = sum(p[i] for i in range(n))
-print(ans)

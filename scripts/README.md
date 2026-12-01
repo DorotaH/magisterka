@@ -7,12 +7,11 @@ All experiment outputs belong under `results/apps500/` or
 
 ## ACW
 
-`scripts/acw/run_acw_pipeline.py` embeds ACW, records detection before and after
-Ruff, and writes raw, watermarked, Ruff, detection, error, and run metadata
-outputs. ACW's upstream injector excludes rules 5 and 10; pass
-`--exclude-rule 45` to omit rule 45 as well. Choose Ruff conditions with the
-repeatable `--ruff-condition` option (`format`, `fix`, `fix_format`); omitting
-it runs all three.
+`scripts/acw/run_acw_pipeline.py` embeds ACW, applies one `ruff format` pass,
+and records detection before and after formatting. The single Ruff config is
+`scripts/common/ruff/config/ruff.toml`; its lint rules are also used to collect
+candidate diagnostics. ACW's upstream injector excludes rules 5 and 10; pass
+`--exclude-rule 45` to omit rule 45 as well.
 
 Example: run ACW without rule 45 and only `ruff format` on all 3000 apps500
 solutions:
@@ -21,8 +20,7 @@ solutions:
 python3 scripts/acw/run_acw_pipeline.py \
   --input results/apps500/raw \
   --output results/apps500/runs/acw_without_rule45_format \
-  --exclude-rule 45 \
-  --ruff-condition format
+  --exclude-rule 45
 ```
 
 The output directory must be new. It contains `original/`, `watermarked/`,
@@ -46,6 +44,15 @@ python3 scripts/acw/run_ruff_ablation.py --experiment results/apps500 \
 
 Watermark or detect SEW on a file or directory; outputs preserve relative
 paths. `--key` defaults to the experiment key and accepts hexadecimal input.
+Run `./run_sew_detections.sh` from the repository root to regenerate SEW
+detection reports for raw, watermarked, and Ruff-formatted corpora. It batches
+all inputs into one detector process. SEW has no rule-45 variant. The apps500
+formatted-raw corpus is shared with ACW because formatting acts on the same
+original source files. For apps_human, the script creates Ruff-formatted copies
+of raw and SEW-watermarked inputs if those copies do not exist yet. Files that
+Ruff cannot parse remain in those copies unchanged; their errors are recorded
+in `results/apps_human/metadata/sew/ruff_format_errors.jsonl`, and detection
+continues for the whole corpus.
 
 ```bash
 python3 scripts/sew/watermarking/run_watermarking_sew.py \
@@ -65,4 +72,5 @@ python3 scripts/sew/detection/run_detection_sew.py \
   `results/apps500/reports/watermark_detection.xlsx`.
 - `scripts/common/analysis/analyze_results.py` writes tables to
   `results/analysis/`.
-- Ruff CLI wrappers and configs are in `scripts/common/ruff/`.
+- The single Ruff formatter is `scripts/common/ruff/run_formatter.py`; it uses
+  the canonical config at `scripts/common/ruff/config/ruff.toml`.

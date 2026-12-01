@@ -1,0 +1,5 @@
+n = int(input())
+s = str(n)
+s = str(1 + int(s[0])) + ("0" * (len(s) - 1))
+s = int(s)
+print(s - n)

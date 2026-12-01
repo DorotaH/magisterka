@@ -1,0 +1,30 @@
+import sys
+import math
+
+
+def input():
+    return sys.stdin.readline().rstrip()
+
+
+from decimal import Decimal
+
+M = 10**6 + 5
+N = int(input())
+A = list(map(int, input().split()))
+
+count = [0] * M
+for a in A:
+    if 0 != count[a]:
+        count[a] = 2
+        continue
+    for i in range(1, M):
+        if i * a >= M:
+            break
+        count[a * i] += 1
+
+ans = 0
+for a in A:
+    if 1 == count[a]:
+        ans = ans + 1
+
+print(ans)

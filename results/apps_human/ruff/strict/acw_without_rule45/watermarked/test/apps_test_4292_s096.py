@@ -1,5 +1,0 @@
-n, need = map(int, input().split())
-li = list(map(int, input().split()))
-li.sort()
-ans = sum(li[i] for i in range(need))
-print(ans)

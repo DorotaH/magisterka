@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "results/analysis"
 MODELS = ("llama", "qwen")
 METHODS = ("acw", "sew")
-STAGES = ("original", "watermarked", "ruff_default", "ruff_strict")
+STAGES = ("original", "watermarked", "ruff_format")
 OUTCOMES = (1, 0, -1, "error")
 BOOTSTRAPS = 2000
 
@@ -142,7 +142,7 @@ def paired_test(label, model, method, stage, left, right, clusters, seed):
 def summarize():
     detection_rows, transition_rows, problem_rows = [], [], []
     tests = []
-    operation_rows, ruff_rows, line_rows, embedding_rows = [], [], [], []
+    operation_rows, line_rows, embedding_rows = [], [], []
     loaded = {}
 
     for model in MODELS:
@@ -158,8 +158,7 @@ def summarize():
                 sources = {
                     "original": dataset / "detections/raw/acw/with_rule45.jsonl",
                     "watermarked": dataset / "detections/watermarked/acw/with_rule45.jsonl",
-                    "ruff_default": dataset / "detections/ruff/default/acw_with_rule45.jsonl",
-                    "ruff_strict": dataset / "detections/ruff/strict/acw_with_rule45.jsonl",
+                    "ruff_format": dataset / "detections/ruff/format/acw_with_rule45/watermarked.jsonl",
                 }
                 reports = {stage: load_report(path, model, sample_count) for stage, path in sources.items()}
                 operations = {}
@@ -173,28 +172,17 @@ def summarize():
                         "status": original_report.get("status", "ok"),
                         "changed": original.read_bytes() != watermarked.read_bytes(),
                     }
-                out_files = {
-                    stage: {i: dataset / "ruff" / profile / "acw_with_rule45/watermarked" / model / f"{model}_{i}.py"
-                            for i in range(1, sample_count + 1)}
-                    for stage, profile in (("ruff_default", "default"), ("ruff_strict", "strict"))
-                }
             else:
                 sources = {
                     "original": dataset / f"detections/raw/sew/{model}_generated.jsonl",
                     "watermarked": dataset / f"detections/watermarked/sew/{model}.jsonl",
-                    "ruff_default": dataset / f"detections/ruff/default/sew/{model}.jsonl",
-                    "ruff_strict": dataset / f"detections/ruff/strict/sew/{model}.jsonl",
+                    "ruff_format": dataset / f"detections/ruff/format/sew/{model}.jsonl",
                 }
                 reports = {stage: load_report(path, model, sample_count) for stage, path in sources.items()}
                 op_path = dataset / f"raw/{model}/metadata/sew_report.jsonl"
                 operations = {Path(row["input"]).name: row for row in read_jsonl(op_path)}
                 if len(operations) != sample_count:
                     raise ValueError(f"{op_path}: expected {sample_count} operation records")
-                out_files = {
-                    stage: {i: dataset / f"ruff/{'default' if stage == 'ruff_default' else 'strict'}/sew/watermarked/{model}/{model}_{i}.py"
-                            for i in range(1, sample_count+1)}
-                    for stage in ("ruff_default", "ruff_strict")
-                }
             result_map = {stage: {i: outcome(row) for i, row in report.items()} for stage, report in reports.items()}
             loaded[model, method] = {"ids": ids, "reports": reports, "outcomes": result_map, "operations": operations}
 
@@ -261,7 +249,7 @@ def summarize():
                 ("changed_true", lambda row: row.get("status") == "ok" and row.get("changed")),
             ):
                 selected={i for i in range(1,sample_count+1) if keep(operations[f"{model}_{i}.py"])}
-                for stage in ("watermarked","ruff_default","ruff_strict"):
+                for stage in ("watermarked", "ruff_format"):
                     counts=Counter(result_map[stage][i] for i in selected)
                     n=len(selected); con=counts[0]+counts[1]
                     embedding_rows.append({
@@ -271,22 +259,9 @@ def summarize():
                         "detected_rate_conclusive":counts[1]/con if con else "",
                     })
 
-            # Check whether default and strict are distinct outputs and detections.
-            same_code = same_detection = 0
-            for sample in range(1, sample_count+1):
-                default_path=out_files["ruff_default"][sample]
-                strict_path=out_files["ruff_strict"][sample]
-                same_code += default_path.read_bytes()==strict_path.read_bytes()
-                same_detection += result_map["ruff_default"][sample]==result_map["ruff_strict"][sample]
-            ruff_rows.append({"model":model,"method":method.upper(),"n":sample_count,
-                              "byte_identical_default_vs_strict":same_code,
-                              "different_code_files":sample_count-same_code,
-                              "same_detection_outcome":same_detection,
-                              "different_detection_outcome":sample_count-same_detection})
-
             # Paired transitions within the same sample.
-            for left_stage,right_stage in (("original","watermarked"),("watermarked","ruff_default"),
-                                           ("watermarked","ruff_strict"),("ruff_default","ruff_strict")):
+            for left_stage,right_stage in (("original","watermarked"),
+                                           ("watermarked","ruff_format")):
                 left=[result_map[left_stage][i] for i in range(1,sample_count+1)]
                 right=[result_map[right_stage][i] for i in range(1,sample_count+1)]
                 pairs=Counter((a,b) for a,b in zip(left,right))
@@ -335,11 +310,10 @@ def summarize():
     write_csv("line_count_bands.csv",line_rows)
     write_csv("watermark_operations.csv",operation_rows)
     write_csv("embedding_subsets.csv",embedding_rows)
-    write_csv("ruff_profile_comparison.csv",ruff_rows)
-    make_report(detection_rows,operation_rows,ruff_rows,tests)
+    make_report(detection_rows,operation_rows,tests)
 
 
-def make_report(detection_rows, operation_rows, ruff_rows, tests):
+def make_report(detection_rows, operation_rows, tests):
     lines=["# Exploratory analysis", "", "Generated by `analyze.py` using Python's standard library.",
            "All sample rows are retained; `problem_id` is used only to cluster bootstrap samples and inspect triplets.",
            "", "## Detection rates", "", "| Model | Method | Stage | 1 | 0 | -1 | Rate 1 / conclusive |", "|---|---|---|---:|---:|---:|---:|"]
@@ -349,10 +323,7 @@ def make_report(detection_rows, operation_rows, ruff_rows, tests):
     lines += ["", "## Watermark operation status", "", "| Model | Method | OK | Failed | Changed | Unchanged |", "|---|---|---:|---:|---:|---:|"]
     for r in operation_rows:
         lines.append(f"| {r['model']} | {r['method']} | {r['status_ok']} | {r['status_fail']} | {r['changed_true']} | {r['unchanged']} |")
-    lines += ["", "## Ruff default vs strict", "", "| Model | Method | Byte-identical files | Different detection outcomes |", "|---|---|---:|---:|"]
-    for r in ruff_rows:
-        lines.append(f"| {r['model']} | {r['method']} | {r['byte_identical_default_vs_strict']}/{r['n']} | {r['different_detection_outcome']} |")
-    key_tests=[r for r in tests if r["comparison"]=="stage_change" and r["stage"] in ("original->watermarked","watermarked->ruff_default")]
+    key_tests=[r for r in tests if r["comparison"]=="stage_change" and r["stage"] in ("original->watermarked","watermarked->ruff_format")]
     lines += ["", "## Paired changes", "", "Differences are percentage-point changes among conclusive pairs; intervals use a problem-ID cluster bootstrap.",
               "| Model | Method | Change | Difference (pp) | Cluster-bootstrap 95% CI (pp) | Exact McNemar p |",
               "|---|---|---|---:|---:|---:|"]
@@ -364,7 +335,7 @@ def make_report(detection_rows, operation_rows, ruff_rows, tests):
     lines += ["", "## Interpretation notes", "",
               "- `-1` means the SEW detector reported insufficient evidence; it is not an embedding failure.",
               "- `abstain:not_converged` is recorded separately in `watermark_operations.csv` and the sample-level table.",
-              "- McNemar p-values in `paired_tests.csv` are exact, unclustered, and unadjusted for 32 comparisons; cluster-bootstrap intervals resample the 500 problem IDs.",
+              "- McNemar p-values in `paired_tests.csv` are exact, unclustered, and unadjusted for 20 comparisons; cluster-bootstrap intervals resample the 500 problem IDs.",
               "- Baseline positives are detector positives on unwatermarked generated code; treat them as empirical false-positive observations.",
               "- Line-count bands are descriptive; blank lines are included because ACW/SEW rules can modify them.",
               "- See the CSV files for per-sample transitions and per-problem generation patterns."]

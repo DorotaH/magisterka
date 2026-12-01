@@ -1,0 +1,5 @@
+n, a = [1, 2, 3], input()
+b = input()
+n.remove(int(a))
+n.remove(int(b))
+print(n[0])

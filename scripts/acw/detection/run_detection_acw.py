@@ -23,12 +23,17 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--transforms", type=int, default=46)
     parser.add_argument("--batch", type=int, default=5)
+    parser.add_argument("--exclude-rule", type=int, action="append", default=[],
+                        help="Exclude an ACW transform ID (repeatable), e.g. --exclude-rule 45")
     args = parser.parse_args()
     source, report = args.input.resolve(), args.output.resolve()
     files = python_files(source)
     if not files:
         parser.error(f"No Python files found under {source}")
     injector = load_acw_injector(args.batch, args.seed, args.transforms)
+    injector.selected_rules = [
+        rule for rule in injector.selected_rules if rule not in set(args.exclude_rule)
+    ]
     selected_rules = list(injector.selected_rules)
     rows = []
     with tempfile.TemporaryDirectory(prefix="acw-detect-") as temporary:

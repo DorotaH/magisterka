@@ -1,0 +1,8 @@
+def main():
+    N, L = int(input()), [2, 1]
+    for i in range(1, N):
+        L.append(L[i - 1] + L[i])
+    print(L[-1])
+
+
+main()

@@ -1,0 +1,7 @@
+import numpy as np
+
+n, a = int(input()), list(map(int, input().split()))
+
+gcd = np.frompyfunc(np.gcd, 2, 1)
+
+print(gcd.reduce(a))

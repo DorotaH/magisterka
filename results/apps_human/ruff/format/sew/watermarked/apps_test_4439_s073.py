@@ -1,0 +1,5 @@
+a = int(input())
+b, s = int(input()), set([1, 2, 3])
+s.remove(a)
+s.remove(b)
+print(*s)

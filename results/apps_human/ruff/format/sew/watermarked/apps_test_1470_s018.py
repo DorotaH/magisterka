@@ -1,0 +1,7 @@
+x = int(input())
+ans = 2 * (x // 11)
+if x % 11 > 6:
+    ans = ans + 2
+elif x % 11 > 0:
+    ans = ans + 1
+print(ans)

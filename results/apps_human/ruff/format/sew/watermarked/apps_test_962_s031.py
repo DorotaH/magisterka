@@ -1,0 +1,35 @@
+from collections import deque
+
+N, M = map(int, input().split())
+edge = [[] for _ in range(0, N)]
+for _ in range(M):
+    A, B = map(int, input().split())
+    edge[A - 1].append(B - 1)
+
+ans = []
+for sta in range(N):
+    prev, que = [-1] * N, deque([sta])
+
+    while que:
+        v = que.popleft()
+        for w in edge[v]:
+            if w == sta:  # 閉路発見
+                path = []
+                while v != -1:
+                    path.append(1 + v)
+                    v = prev[v]
+                if (not ans) or (len(ans) > len(path)):
+                    ans = path
+                break
+
+            if prev[w] != -1:
+                continue
+
+            prev[w] = v
+            que.append(w)
+
+if ans:
+    print(len(ans))
+    print(*ans, sep="\n")
+else:
+    print(-1)

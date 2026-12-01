@@ -11,8 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MODELS = ("llama", "qwen")
-VARIANTS = ("original", "watermarked", "ruff_default", "ruff_strict")
-HEADERS = ("model", "plik", "linie rozwiązania", "problem_id", "kod oryginalny", "zwatermarkowany", "Ruff normalny", "Ruff strict")
+VARIANTS = ("original", "watermarked", "ruff_format")
+HEADERS = ("model", "plik", "linie rozwiązania", "problem_id", "kod oryginalny", "zwatermarkowany", "Ruff format")
 MAIN_NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
@@ -84,15 +84,15 @@ def column(number):
 
 def worksheet_xml(records):
     last = len(records) + 1
-    rows = ['<row r="1">' + "".join(cell(f"{column(i)}1", header) for i, header in enumerate(HEADERS, 1)) + cell("I1", "-1 = za mało danych") + "</row>"]
+    rows = ['<row r="1">' + "".join(cell(f"{column(i)}1", header) for i, header in enumerate(HEADERS, 1)) + cell("H1", "-1 = za mało danych") + "</row>"]
     for row_no, record in enumerate(records, 2):
         rows.append(f'<row r="{row_no}">')
         rows.extend(cell(f"{column(i)}{row_no}", value) for i, value in enumerate(record, 1))
         rows.append("</row>")
-    widths = (12, 18, 19, 14, 23, 23, 20, 20, 28)
+    widths = (12, 18, 19, 14, 23, 23, 20, 28)
     cols = "".join(f'<col min="{i}" max="{i}" width="{w}" customWidth="1"/>' for i, w in enumerate(widths, 1))
     return f'''<?xml version="1.0" encoding="UTF-8"?>
-<worksheet xmlns="{MAIN_NS}"><dimension ref="A1:I{last}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>{cols}</cols><sheetData>{''.join(rows)}</sheetData><autoFilter ref="A1:H{last}"/></worksheet>'''
+<worksheet xmlns="{MAIN_NS}"><dimension ref="A1:H{last}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>{cols}</cols><sheetData>{''.join(rows)}</sheetData><autoFilter ref="A1:H{last}"/></worksheet>'''
 
 
 def save_xlsx(path, sheets):
@@ -123,15 +123,13 @@ def main():
                 paths = {
                     "original": base / "raw/acw/with_rule45.jsonl",
                     "watermarked": base / "watermarked/acw/with_rule45.jsonl",
-                    "ruff_default": base / "ruff/default/acw_with_rule45.jsonl",
-                    "ruff_strict": base / "ruff/strict/acw_with_rule45.jsonl",
+                    "ruff_format": base / "ruff/format/acw_with_rule45/watermarked.jsonl",
                 }
             else:
                 paths = {
                     "original": ROOT / f"results/apps500/detections/raw/sew/{model}_generated.jsonl",
                     "watermarked": ROOT / f"results/apps500/detections/watermarked/sew/{model}.jsonl",
-                    "ruff_default": ROOT / f"results/apps500/detections/ruff/default/sew/{model}.jsonl",
-                    "ruff_strict": ROOT / f"results/apps500/detections/ruff/strict/sew/{model}.jsonl",
+                    "ruff_format": ROOT / f"results/apps500/detections/ruff/format/sew/{model}.jsonl",
                 }
             reports = {key: read_report(path, model, len(generations)) for key, path in paths.items()}
             for sample, generation in enumerate(generations, 1):
