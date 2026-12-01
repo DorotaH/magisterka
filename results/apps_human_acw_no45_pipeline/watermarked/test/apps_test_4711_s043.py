@@ -1,5 +1,0 @@
-S_list = list(map(int, input().split()))
-sum_bell = sum(S_list)
-hantei = list()
-hantei.extend(sum_bell - i for i in S_list)
-print(min(hantei))

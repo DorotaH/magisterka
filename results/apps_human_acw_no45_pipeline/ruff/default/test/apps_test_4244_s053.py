@@ -1,5 +1,0 @@
-N = int(input())
-X = list(map(int, input().split()))
-p = round(sum(X) / N)
-cnt = sum((i - p) ** 2 for i in X)
-print(cnt)

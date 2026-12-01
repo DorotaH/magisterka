@@ -1,5 +1,0 @@
-n, k = map(int, input().split())
-pp = list(map(int, input().split()))
-sp = sorted(pp)
-ans = sum(sp[:k])
-print(ans)

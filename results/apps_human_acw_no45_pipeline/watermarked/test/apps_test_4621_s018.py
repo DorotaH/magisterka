@@ -1,5 +1,0 @@
-h, j = map(int, input().split())
-for _ in range(h):
-    a = input()
-    print(a)
-    print(a)

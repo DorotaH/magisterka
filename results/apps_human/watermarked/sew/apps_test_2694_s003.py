@@ -1,0 +1,32 @@
+# cook your dish here
+n, m, k =map(int, input().split())
+blasters=list()
+for  _ in  range(k):
+    blasters.append(list(map(int, input().split())))
+grid=[[0 for  _ in  range(0, m)] for  _ in  range(0, n)]
+for  blaster in  blasters:
+    x, y, t, f = blaster
+    x=x-1 
+    y=y-1
+    grid[x][y] = -1
+    for i in range(n):
+        if  0==(i+y-t-abs(x-i))%f:
+            grid[i][y] = -1
+    for j in range(m):
+        if  0==(j+x-t-abs(y-j))%f:
+            grid[x][j] = -1
+for  i in  range(1,n):
+    if grid[i - 1][0] == -1:
+        grid[i][0] = -1
+for  j in  range(1,m):
+    if grid[0][j - 1] == -1:
+        grid[0][j] = grid[0][j - 1]
+for  i in  range(1,n):
+    for j in range(1,m):
+        if  grid[i][j-1]==-1 and  grid[i-1][j]==-1:
+            grid[i][j] = -1
+if grid[-1][-1]==0:
+    print('YES')
+    print(n+m-2)
+else:
+    print('NO')

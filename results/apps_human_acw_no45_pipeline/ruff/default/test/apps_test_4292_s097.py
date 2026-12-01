@@ -1,5 +1,0 @@
-n, k = list(map(int, input().split()))
-l = list(map(int, input().split()))
-l.sort()
-sm = sum(l[i] for i in range(k))
-print(sm)

@@ -1,5 +1,0 @@
-n = int(input())
-mas = list(map(int, input().split(" ")))
-mas.sort()
-res = sum((abs(i - x + 1)) for i, x in enumerate(mas))
-print(res)

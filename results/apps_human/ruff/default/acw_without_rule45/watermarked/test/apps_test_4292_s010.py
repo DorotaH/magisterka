@@ -1,0 +1,5 @@
+n, k = map(int, input().split())
+l = list(map(int, input().split()))
+l.sort()
+price = sum(l[i] for i in range(k))
+print(price)

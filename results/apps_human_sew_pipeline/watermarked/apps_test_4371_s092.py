@@ -1,8 +1,0 @@
-s = input()
-
-fav = 753
-ans = 1e6
-for i in range(len(s)-2):
-    num = int(s[i:3+i])
-    ans = min(ans, abs(num - fav))
-print(ans)

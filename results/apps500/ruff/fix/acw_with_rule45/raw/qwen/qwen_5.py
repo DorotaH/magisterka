@@ -1,0 +1,9 @@
+def min_height(n, k):
+    if k == 0:
+        return 0
+    if k % (n + 1) == 0:
+        return k // (n + 1)
+    return (k // (n + 1)) + 1
+
+n, k = map(int, input().split())
+print(min_height(n, k))

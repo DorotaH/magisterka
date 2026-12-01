@@ -1,6 +1,0 @@
-n = int(input())
-x = list(map(int, input().split()))
-s = sum(i for i in x)
-p = int(s / n + 0.5)
-result = sum((i - p)**2 for i in x)
-print(result)

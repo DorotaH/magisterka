@@ -1,0 +1,13 @@
+n = int (input())
+a = list(map(int, input().split()))
+m = int (input())
+for i in range(0, m):
+    x,y=map(int, input().split())
+    x-= 1
+    if  x>0 :
+        a[x-1]+=y-1
+    if  x<n-1 :
+        a[1 + x]+=a[x]-y
+    a[x]=0
+for i in range(0, n): 
+    print(a[i])

@@ -1,5 +1,0 @@
-n = int(input())
-x, y = map(int, input().split())
-white = max(x - 1, y - 1)
-black = max(n - x, n - y)
-print("White" if black >= white else "Black")

@@ -1,0 +1,32 @@
+n, T = map(int, input().split())
+a = list(map(int, input().split()))
+x = list(map(int, input().split()))
+m = []
+q = 0
+for i in range(n):
+    m += [[x[i], a[i]]]
+    q += x[i] * a[i]
+asu = sum(a)
+try:
+    if q / asu == T:
+        print(asu)
+    elif T < q / asu:
+        m.sort()
+        asu -= m[-1][1]
+        q -= m[-1][1] * m[-1][0]
+        while T < q / asu:
+            m.pop()
+            asu -= m[-1][1]
+            q -= m[-1][1] * m[-1][0]
+        print(asu + m[-1][1] * ((T * asu - q) / (m[-1][1] * m[-1][0] - T * m[-1][1])))
+    else:
+        m.sort(reverse=True)
+        asu -= m[-1][1]
+        q -= m[-1][1] * m[-1][0]
+        while T > q / asu:
+            m.pop()
+            asu -= m[-1][1]
+            q -= m[-1][1] * m[-1][0]
+        print(asu + m[-1][1] * ((T * asu - q) / (m[-1][1] * m[-1][0] - T * m[-1][1])))
+except ZeroDivisionError:
+    print(0)

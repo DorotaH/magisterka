@@ -1,0 +1,4 @@
+ll, n=lambda : list(map(int,input().split())), int(input())
+l = ll()
+ans = 2+(l[2]^min(l))
+print(ans)

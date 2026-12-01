@@ -1,0 +1,23 @@
+# -*- coding: utf-8 -*-
+
+S = input().strip()
+# -----
+num = 0
+cnt_mod = {0: 1}  # type {int: int} , contents {remainder : count}
+mod = 2019
+base_pow = 1
+
+for i in range(len(S)):
+    digit = int(S[len(S) - 1 - i])
+
+    num += (digit * base_pow) % mod
+    num %= mod
+
+    base_pow = (10 * base_pow) % mod
+
+    cnt_mod.setdefault(num, 0)
+    cnt_mod[num] += 1
+
+
+ans = sum(c * (c - 1) // 2 for r, c in list(cnt_mod.items()) if 2 <= c)
+print(ans)

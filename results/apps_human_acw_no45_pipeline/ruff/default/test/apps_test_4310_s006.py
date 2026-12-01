@@ -1,5 +1,0 @@
-A, B, C = list(map(int, input().split()))
-a = abs(A - B) + abs(B - C)
-b = abs(B - C) + abs(C - A)
-c = abs(A - B) + abs(C - A)
-print((min(a, b, c)))

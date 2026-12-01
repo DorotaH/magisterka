@@ -1,7 +1,0 @@
-n = int(input())
-L = sorted(list(map(int, input().split())))
-ans = [0, 0]
-for i in range(n // 2):
-    ans[0] += abs(L[i] - (i * 2 + 1))
-    ans[1] += abs(L[i] - (i * 2 + 2))
-print(min(ans))

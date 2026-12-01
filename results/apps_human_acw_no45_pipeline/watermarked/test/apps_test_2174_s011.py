@@ -1,5 +1,0 @@
-nums = int(input())
-perm = list(map(int, input().split(' ')))
-perm.sort()
-total = sum(abs(perm[i] - (i + 1)) for i in range(len(perm)))
-print(total)

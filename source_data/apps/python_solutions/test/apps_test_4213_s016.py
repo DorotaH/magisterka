@@ -1,5 +1,0 @@
-n=input()
-a=list(map(int,input().split()))
-m=min(a)
-n=max(a)
-print(n-m)

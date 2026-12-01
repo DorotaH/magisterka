@@ -1,0 +1,19 @@
+import sys
+input = sys.stdin.readline
+
+t = int(input())
+
+import math
+
+for testcases in range(t):
+    r,b,k = list(map(int,input().split()))
+
+    x = math.gcd(r,b)
+    r //= x
+    b //= x
+
+    if not 1+min(r,b)*(k-1)<max(r,b):
+        print("OBEY")
+    else:
+        print("REBEL")
+    

@@ -1,9 +1,0 @@
-import  math
-from functools import reduce
-
-N, A = int(input()), list(map(int,input().split()))
-
-def  gcd_list(numbers):
-    return  reduce(math.gcd, numbers)
-  
-print(gcd_list(A))

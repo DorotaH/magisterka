@@ -1,5 +1,0 @@
-a = int(input())
-b = int(input())
-h = int(input())
-ans = h * max(a, b) - (h * abs(b - a) // 2)
-print(ans)

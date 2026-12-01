@@ -1,0 +1,11 @@
+s = input()
+vow = ['a', 'e', 'i', 'o', 'u']
+ans = True
+for i in range(len(s)):
+  if s[i] not in vow and s[i] != 'n' and (i + 1 == len(s) or s[i + 1] not in vow):
+      ans = False
+if ans == True:
+  print("YES")
+else:
+  print("NO")
+

@@ -1,21 +1,23 @@
 # Watermark detection experiment
 
-Projekt porównuje wykrywanie watermarków ACW i SEW w kodzie generowanym przez modele Llama i Qwen.
+Projekt porównuje detekcję watermarków ACW i SEW w rozwiązaniach Llama i Qwen
+oraz w rozwiązaniach ludzkich APPS.
 
-## Pipeline
+## Układ repozytorium
 
-1. `source_data/apps500_{llama,qwen}/generations.jsonl` zawiera wygenerowane rozwiązania. Wersje `.py` są w `generated/`, a `generated_mapping.json` łączy nazwy plików z `problem_id`.
-2. Oryginalny kod jest sprawdzany detektorami ACW i SEW. Raporty bazowe trafiają do `results/detections/raw/*_generated_*.jsonl`.
-3. Każdy oryginał jest watermarkowany osobno metodą ACW i SEW. Kody wynikowe są w `acw/` i `sew/`, a raporty operacji opisują status osadzania.
-4. Detektory sprawdzają kod po watermarkowaniu; raporty są w `results/detections/raw/`.
-5. Ruff formatuje osobno wersje ACW i SEW w profilach `default` i `strict`. Wyniki są w `ruff/{default,strict}/{acw,sew}/`.
-6. ACW i SEW ponownie wykrywają watermark w kodzie po Ruff. Raporty są w `results/detections/after_ruff/`.
-7. `scripts/build_detection_workbook.py` składa raporty do `results/watermark_detection.xlsx`: karty `SEW` i `ACW`, po 1500 próbek Llama i Qwen na kartę.
+- `results/apps500/` — 1500 rozwiązań Llama i 1500 Qwen, wersje raw,
+  watermarkowane ACW/SEW, warianty Ruff, detekcje, ablacje i raporty.
+- `results/apps_human/` — rozwiązania ludzkie APPS i wyniki ACW/SEW.
+- `results/analysis/` — tabele i raport z analizy.
+- `scripts/acw/` i `scripts/sew/` — pipeline'y, watermarkowanie i detektory
+  rozdzielone według metody.
+- `scripts/common/` — wspólne narzędzia, Ruff, przygotowanie danych i analiza.
+- `source_data/apps/` — wejściowe pliki APPS; wyniki ekstrakcji są w
+  `results/apps_human/raw/`.
 
-## Wyniki
+W każdym zbiorze `raw/` przechowuje kod przed watermarkowaniem,
+`watermarked/acw/` i `watermarked/sew/` zawierają osobne wersje metod, a
+`ruff/` dzieli wyniki według warunku formatowania. W apps500 nazwy
+`with_rule45` i `without_rule45` oznaczają wariant ACW.
 
-W Excelu `1` oznacza wykrycie, `0` brak wykrycia, a `-1` (dla SEW) za mało danych detekcyjnych. Liczba linii rozwiązania pomija komentarze, ale uwzględnia puste linie, które mogą przenosić sygnał watermarka.
-
-Jedna próbka Qwen (`qwen_1305.py`) nie otrzymała watermarka SEW: osadzanie zakończyło się statusem `abstain:not_converged`. Statusy watermarkowania znajdują się w raportach JSONL przy plikach źródłowych.
-
-Skrypty CLI i szczegóły uruchamiania są opisane w [`scripts/README.md`](scripts/README.md).
+Szczegóły uruchamiania skryptów są w [`scripts/README.md`](scripts/README.md).

@@ -1,6 +1,0 @@
-n  = int(input())
-x_list = list(map(int, input().split()))
-my_func = lambda x: int((2 * x + 1) // 2)
-x_list_mean = my_func((sum(x_list) / len(x_list)))
-count = sum((i - x_list_mean)**2 for i in x_list)
-print(count)
