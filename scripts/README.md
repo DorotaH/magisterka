@@ -12,6 +12,10 @@ and records detection before and after formatting. The single Ruff config is
 `scripts/common/ruff/config/ruff.toml`; its lint rules are also used to collect
 candidate diagnostics. ACW's upstream injector excludes rules 5 and 10; pass
 `--exclude-rule 45` to omit rule 45 as well.
+The root `run_acw_detections.sh` uses the batch wrapper to keep one Python
+injector startup per rule set, while ACW itself is applied to separate chunks
+of at most 3000 files. The wrapper records operation errors and refuses to
+replace a detection report when more than half of a corpus errors.
 
 Example: run ACW without rule 45 and only `ruff format` on all 3000 apps500
 solutions:

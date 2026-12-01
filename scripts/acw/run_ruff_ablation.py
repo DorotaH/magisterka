@@ -90,7 +90,8 @@ def main() -> int:
                           "detection_path": detection_path, "changed": changed,
                           "corpus_files": len(base_files)})
 
-    # Detect every same-configuration ablation in one ACW/Sourcery startup.
+    # Keep one Python/injector startup, but apply ACW to each rule corpus
+    # separately; the detector chunks every ACW application at 3000 files.
     detect_command = [
         sys.executable, str(ROOT / "scripts/acw/detection/run_detection_acw_batch.py"),
         "--output-dir", str(output_root), "--seed", str(args.seed),

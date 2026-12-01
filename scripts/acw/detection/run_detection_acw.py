@@ -15,6 +15,9 @@ sys.path.insert(0, str(ROOT / "scripts/acw"))
 
 from run_acw_pipeline import load_acw_injector, python_files, write_jsonl  # noqa: E402
 
+MAX_ERROR_FRACTION = 0.5
+MAX_FILES_PER_APPLY = 3000
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -30,6 +33,11 @@ def main() -> int:
     files = python_files(source)
     if not files:
         parser.error(f"No Python files found under {source}")
+    if len(files) > MAX_FILES_PER_APPLY:
+        parser.error(
+            f"This detector applies ACW to one directory at a time (max {MAX_FILES_PER_APPLY} files); "
+            "use run_detection_acw_batch.py to split larger corpora safely"
+        )
     injector = load_acw_injector(args.batch, args.seed, args.transforms)
     injector.selected_rules = [
         rule for rule in injector.selected_rules if rule not in set(args.exclude_rule)
@@ -41,7 +49,7 @@ def main() -> int:
         shutil.copytree(source, candidate)
         try:
             injector.apply(str(candidate))
-            errors = set()
+            errors: dict[str, list[dict]] = {}
             for row in injector.operation_errors:
                 raw_path = row.get("file")
                 if not raw_path:
@@ -50,10 +58,18 @@ def main() -> int:
                     relative = Path(raw_path).resolve().relative_to(candidate.resolve())
                 except ValueError:
                     continue
-                errors.add(relative.as_posix())
+                normalized = dict(row)
+                normalized["file"] = relative.as_posix()
+                errors.setdefault(relative.as_posix(), []).append(normalized)
         except Exception as error:
-            errors = {path.relative_to(source).as_posix() for path in files}
             fatal_error = f"{type(error).__name__}: {error}"
+            errors = {
+                path.relative_to(source).as_posix(): [{
+                    "file": path.relative_to(source).as_posix(),
+                    "scope": "directory", "error": fatal_error,
+                }]
+                for path in files
+            }
         else:
             fatal_error = None
         candidate_files = {path.relative_to(candidate): path for path in candidate.rglob("*.py")}
@@ -65,18 +81,33 @@ def main() -> int:
                 row = {"file": relative_name, "status": "error", "positive": None,
                        "error": "file missing after ACW operation"}
             elif relative_name in errors:
+                details = errors[relative_name]
+                messages = [str(detail.get("error", "ACW operation error")) for detail in details]
                 row = {"file": relative_name, "status": "error", "positive": None,
-                       "error": fatal_error or "ACW operation error"}
+                       "error": fatal_error or "; ".join(messages), "errors": details}
             else:
                 changed = source_file.read_bytes() != candidate_file.read_bytes()
                 row = {"file": relative_name, "status": "ok", "positive": int(not changed),
                        "unchanged": not changed}
             rows.append(row)
+    error_rows = [row for row in rows if row["status"] != "ok"]
+    error_report = report.with_name(f"{report.stem}.errors.jsonl")
+    if len(error_rows) / len(rows) > MAX_ERROR_FRACTION:
+        write_jsonl(error_report, error_rows)
+        print(f"ABORT: {len(error_rows)}/{len(rows)} errors (>50%). Existing report was left untouched.",
+              file=sys.stderr)
+        if error_rows:
+            print(json.dumps(error_rows[0], ensure_ascii=False), file=sys.stderr)
+        return 2
     write_jsonl(report, rows)
+    if error_rows:
+        write_jsonl(error_report, error_rows)
+    else:
+        error_report.unlink(missing_ok=True)
     print(json.dumps({"files": len(rows), "detected": sum(r.get("positive") == 1 for r in rows),
-                      "errors": sum(r["status"] != "ok" for r in rows),
+                      "errors": len(error_rows),
                       "selected_rules": selected_rules}, ensure_ascii=False))
-    return int(any(row["status"] != "ok" for row in rows))
+    return int(bool(error_rows))
 
 
 if __name__ == "__main__":

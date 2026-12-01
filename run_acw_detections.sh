@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run from any directory: this script changes to the repository root itself.
-# It batches corpora that use the same ACW rule set, so Sourcery is loaded
-# only twice: once with rule 45 and once with rule 45 excluded.
+# It handles the two ACW rule sets separately. The detector applies ACW to
+# each corpus in chunks of at most 3000 files, not to one combined giant tree.
 
 set -euo pipefail
 
@@ -40,9 +40,15 @@ for rule in \
 done
 
 echo "ACW batch 1/2: rule 45 included"
-if ! python3 "$DETECTOR" --output-dir results "${with45[@]}"; then
+if python3 "$DETECTOR" --output-dir results "${with45[@]}"; then
+  :
+else
+  status=$?
+  if (( status >= 2 )); then
+    exit "$status"
+  fi
   had_errors=1
-  echo "Batch 1 reported detection errors; reports were still written." >&2
+  echo "Batch 1 contains per-file errors; see the report and its .errors.jsonl companion." >&2
 fi
 
 without45=()
@@ -73,9 +79,15 @@ add_without45 apps_human/detections/ruff/format/acw_without_rule45 \
   results/apps_human/ruff/format/acw_without_rule45/watermarked
 
 echo "ACW batch 2/2: rule 45 excluded"
-if ! python3 "$DETECTOR" --output-dir results --exclude-rule 45 "${without45[@]}"; then
+if python3 "$DETECTOR" --output-dir results --exclude-rule 45 "${without45[@]}"; then
+  :
+else
+  status=$?
+  if (( status >= 2 )); then
+    exit "$status"
+  fi
   had_errors=1
-  echo "Batch 2 reported detection errors; reports were still written." >&2
+  echo "Batch 2 contains per-file errors; see the report and its .errors.jsonl companion." >&2
 fi
 
 if (( had_errors )); then
