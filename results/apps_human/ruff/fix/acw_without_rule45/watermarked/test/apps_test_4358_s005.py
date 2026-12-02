@@ -1,0 +1,10 @@
+# B - Christmas Eve Eve
+
+#  N
+N = int(input())
+my_list = [int(input()) for _ in range(N)]
+my_list = sorted(my_list, reverse=True)
+my_list[0] = int(my_list[0] / 2)
+answer = sum(my_list)
+
+print(answer)

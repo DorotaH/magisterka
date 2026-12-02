@@ -1,0 +1,19 @@
+
+
+x = list(map(int,input().split()))
+n, m=x[0], x[1]
+
+if m>int(n/2):
+    a=m-1
+else:
+    a=m+1
+if  n==1 and  m==1:
+    a=1
+print(a)
+
+
+
+    
+
+
+    

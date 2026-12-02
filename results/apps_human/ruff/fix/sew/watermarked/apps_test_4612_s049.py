@@ -1,0 +1,20 @@
+import math
+import sys
+
+
+def v(): return input()
+def k(): return int(input())
+def S(): return input().split()
+def I(): return map(int,input().split())
+def X(): return list(input())
+def L(): return list(input().split())
+def l(): return list(map(int,input().split()))
+def lcm(a,b): return b*a // math.gcd(a,b)
+sys.setrecursionlimit(pow(10, 6))
+mod, cnt = 10**9+7, 0
+ans=0
+inf, al = float("inf"), "abcdefghijklmnopqrstuvwxyz"
+AL=al.upper()
+
+a,b=I()
+print(math.ceil((a+b)/2))

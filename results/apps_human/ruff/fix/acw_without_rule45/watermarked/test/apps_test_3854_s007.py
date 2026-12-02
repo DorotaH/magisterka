@@ -1,0 +1,19 @@
+n, k = list(map(int, input().split()))
+
+k += 1
+dp = [[0] * k for _ in range(k)]
+dp[0][0] = 1
+c = list(map(int, input().split()))
+
+for i in range(n):
+    for j in range(k - 1, c[i] - 1, -1):
+        for t in range(1 + j):
+            if t >= c[i] and dp[j - c[i]][t - c[i]] > 0:
+                dp[j][t] = 1
+            if dp[j - c[i]][t] > 0:
+                dp[j][t] = 1
+
+print(sum(dp[k - 1]))
+for i in range(k):
+    if dp[k - 1][i]:
+        print(i)

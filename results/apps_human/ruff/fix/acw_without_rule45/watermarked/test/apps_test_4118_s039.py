@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+import sys
+
+sys.setrecursionlimit(500000)
+INF = float("inf")
+YES, Yes, yes, NO, No, no = "YES", "Yes", "yes", "NO", "No", "no"
+dy4, dx4 = [0, 1, 0, -1], [1, 0, -1, 0]
+dy8, dx8 = [0, -1, 0, 1, 1, -1, -1, 1], [1, 0, -1, 0, 1, 1, -1, -1]
+
+
+def inside(y, x, H, W):
+    return 0 <= y < H and 0 <= x < W
+
+
+def ceil(a, b):
+    return (a + b - 1) // b
+
+
+def sum_of_arithmetic_progression(s, d, n):
+    return n * (2 * s + (n - 1) * d) // 2
+
+
+def gcd(a, b):
+    return a if b == 0 else gcd(b, a % b)
+
+
+def lcm(a, b):
+    g = gcd(a, b)
+    return a / g * b
+
+
+def solve():
+    A, B = list(map(int, input().split()))
+    if 1 <= A <= 9 and 1 <= B <= 9:
+        print(B * A)
+    else:
+        print(-1)
+
+
+def main():
+    solve()
+
+
+def __starting_point():
+    main()
+
+
+__starting_point()

@@ -1,0 +1,1 @@
+W,H,x,y=map(int,input().split());print(W*H/2,(x*2 == W)&(y*2 == H)+0)

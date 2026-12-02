@@ -1,0 +1,15 @@
+s=input()
+table = [0] * 30
+o = lambda x: ord(x) - ord('a')
+kind=0
+for  c in  s:
+    if table[o(c)] == 0:
+        kind = kind + 1
+    table[o(c)]+=1
+
+if  kind>2 and  s[-1] != s[0]:
+    print("First") if len(s) % 2 == 1 else print("Second")
+elif  kind>2 and  s[-1] == s[0]:
+    print("Second") if  len(s) % 2 == 1 else print("First")
+else:
+    print("Second")

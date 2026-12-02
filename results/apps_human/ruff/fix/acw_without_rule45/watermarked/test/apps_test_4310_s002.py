@@ -1,0 +1,6 @@
+lst = input().split()
+
+costs = [
+    abs(int(lst[a[0]]) - int(lst[a[1]])) for a in [[0, 1], [0, 2], [1, 2]]
+]
+print(sum(costs) - max(costs))

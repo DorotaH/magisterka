@@ -1,0 +1,14 @@
+s=input().split()
+n = int(s[0])
+k = int(s[1])
+
+id=list(map(lambda x: int(x), input().split()))
+
+c = 1
+d = 1
+
+while  c + d <= k:
+	c += d
+	d = d + 1
+
+print(id[k-c])

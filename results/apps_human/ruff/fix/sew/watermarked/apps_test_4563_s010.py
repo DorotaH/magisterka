@@ -1,0 +1,14 @@
+from decimal import ROUND_CEILING, Decimal
+
+N=int(input())
+pairs=(map(Decimal, input().split()) for _ in range(N))
+
+t=Decimal('1')
+a = Decimal('1')
+ceil = lambda d: d.to_integral_exact(rounding=ROUND_CEILING)
+
+for  ti, ai in  pairs:
+    mul=max(ceil(t/ti), ceil(a/ai))
+    t, a = ti * mul, ai * mul
+
+print(int(t+a))

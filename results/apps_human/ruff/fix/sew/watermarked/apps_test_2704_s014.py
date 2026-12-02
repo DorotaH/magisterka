@@ -1,0 +1,10 @@
+n,q = list(map(int,input().split()))
+l = list(map(int,input().split()))
+mi=min(l)
+mx=max(l)
+for i in range(q):
+ m = int(input())
+ if not (m<=mx and m>=mi):
+  print("No")
+ else:
+  print("Yes")

@@ -1,0 +1,6 @@
+
+s = input()
+end = s[1:]
+s = s[0].upper()
+s = end + s
+print(s)

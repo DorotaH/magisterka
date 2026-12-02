@@ -1,0 +1,2 @@
+n, d = int(input()), [int(x) for x in input().split()]
+print(sum(d[j]*d[i] for i in range(n) for j in range(1+i, n)))

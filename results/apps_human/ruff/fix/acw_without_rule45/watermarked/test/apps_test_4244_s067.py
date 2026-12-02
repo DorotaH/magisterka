@@ -1,0 +1,6 @@
+n = int(input())
+x = list(map(int, input().split()))
+num = sum(i for i in x)
+num = round(float(num / n))
+ans = sum((i - num)**2 for i in x)
+print(ans)

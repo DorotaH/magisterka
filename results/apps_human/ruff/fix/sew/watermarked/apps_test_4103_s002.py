@@ -1,0 +1,23 @@
+def  main():
+    n, b, a=map(int, input().split())
+    arr, B = list(map(int, input().split())), b
+    A=a
+    for  i in  range(n + 1):
+        if (A == 0 and B == 0) or n == i:
+            print(i)
+            break
+        if arr[i]:
+            if a == A:
+                A -= 1
+            elif B:
+                B -= 1
+                A += 1
+            else:
+                A -= 1
+        elif A:
+            A -= 1
+        else:
+            B -= 1
+    return 0
+
+main()

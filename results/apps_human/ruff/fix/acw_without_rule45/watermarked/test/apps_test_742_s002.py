@@ -1,0 +1,31 @@
+# Код программы написал на языке Python 3
+import bisect
+import sys
+
+
+def main():
+    n =  int(sys.stdin.readline())
+    q = [int(i) for i in sys.stdin.readline().split()]
+    w = [i for i in range(1, 2 * n + 1) if i not in q]
+    w.sort()
+    res = [0 for _ in range(2 * n)]
+    for i in range(n):
+        res[i * 2] = q[i]
+    for i in range(n - 1):
+        e = bisect.bisect(w, q[i])
+        if e != n - i:
+            r = w[e]
+            del w[e]
+            res[i * 2 + 1] = r
+        else:
+            print(-1)
+            return 0
+    if w[-1] < q[-1]:
+        print(-1)
+        return 0
+    res[-1] = w[-1]
+    print(*res)
+    
+        
+for _ in range(int(sys.stdin.readline())):
+    main()

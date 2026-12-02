@@ -1,0 +1,29 @@
+def prime_factors(n):
+    i, factors = 2, []
+    while i * i <= n:
+        if not n % i:
+            n //= i
+            factors.append(i)
+        else:
+            i += 1
+    if n > 1:
+        factors.append(n)
+    return  factors
+
+
+def factors(n):
+    super=[1]
+    for i in prime_factors(n):
+        super.extend([j*i for  j in  super])
+    return  sorted(set(super))
+    
+n=int(input())
+n = n - 1
+OK=False
+for i in factors(n):
+    if((n // i - i) > 0 and (n // i - i) % 2 == 1 and i > 0 and (n // i - i)// 2 > 0):
+        print(f"{i} {((n // i)-i)// 2}")
+        OK=True
+        break
+if(not  OK):
+    print("NO")

@@ -1,0 +1,25 @@
+s = input()
+
+result = 10 ** 9
+# 0始まりで揃える場合
+tmp = 0
+for i, c in enumerate(s, 0):
+  if not i & 1:
+    if c == '1':
+      tmp += 1
+  elif c == '0':
+    tmp += 1
+      
+result = min(result, tmp)
+tmp = 0
+
+# 1始まりで揃える場合
+for i, c in enumerate(s, 0):
+  if not i & 1:
+    if c == '0':
+      tmp += 1
+  elif c == '1':
+    tmp += 1
+      
+result = min(result, tmp)
+print(result)

@@ -1,0 +1,32 @@
+import math
+import sys
+
+
+def v(): return input()
+def k(): return int(input())
+def S(): return input().split()
+def I(): return map(int, input().split())
+def X(): return list(input())
+def L(): return list(input().split())
+def l(): return list(map(int, input().split()))
+def lcm(a, b): return a * b // math.gcd(a, b)
+
+
+sys.setrecursionlimit(10 ** 6)
+mod = 7 + 10**9
+cnt = 0
+ans = 0
+inf = float("inf")
+al = "abcdefghijklmnopqrstuvwxyz"
+AL = al.upper()
+
+n = k()
+x = l()
+a = sum(x) // n
+b = 1 + sum(x) // n
+
+for i in x:
+  ans += pow(i - a, 2)
+  cnt += pow(i - b, 2)
+
+print(min(ans, cnt))

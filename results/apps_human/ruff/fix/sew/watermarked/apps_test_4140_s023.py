@@ -1,0 +1,11 @@
+S = input()
+count = 0
+
+for i in range(len(S)):
+    if not i % 2 == 0:
+        if S[i] == '1':
+            count += 1
+    elif S[i] == '0':
+        count += 1
+
+print(min(len(S) - count, count))

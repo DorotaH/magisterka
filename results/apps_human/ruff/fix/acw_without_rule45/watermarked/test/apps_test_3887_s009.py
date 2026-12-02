@@ -1,0 +1,32 @@
+s = input().split()
+t = s[::]
+req = int(s[-1])
+lim = req
+S = 0
+for i in range(len(s)):
+	if s[i] == '?':
+		s[i] = '1'
+		S += 1 if i == 0 or s[i - 1] == '+' else -1
+
+if req > S:
+	for i in range(len(s)):
+		if t[i] == '?':
+			sign = 1 if i == 0 or s[i - 1] == '+' else -1
+			if sign == 1:
+				d = min(req - S, lim - 1)
+				s[i] = str(1 + d)
+				S += d
+else:
+	for i in range(len(s)):
+		if t[i] == '?':
+			sign = 1 if i == 0 or s[i - 1] == '+' else -1
+			if sign == -1:
+				d = min(S - req, lim - 1)
+				s[i] = str(1 + d)
+				S -= d
+if req == S:
+	print("Possible")
+	print(' '.join(s))
+else:
+	print("Impossible")
+

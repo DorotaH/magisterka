@@ -1,0 +1,10 @@
+n = int(input())
+while n != 0:
+    a = 1
+    k = 0
+    while n >= a:
+        a = a * 2
+        k = k + 1
+    a = a // 2
+    print(k,end=' ')
+    n-=a

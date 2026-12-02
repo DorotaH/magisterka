@@ -1,0 +1,17 @@
+#! /usr/bin/env python
+# vim:fenc=utf-8
+#
+# Copyright © 2015 missingdays <missingdays@missingdays>
+#
+# Distributed under terms of the MIT license.
+
+"""
+
+"""
+
+s = 0
+for _ in range(int(input())):
+    l = list(map(int, input().split()))
+    sq = (l[2] - l[0] + 1) * (l[3] - l[1] + 1)
+    s += sq
+print(s)

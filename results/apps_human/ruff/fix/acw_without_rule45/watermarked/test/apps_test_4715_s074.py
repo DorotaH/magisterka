@@ -1,0 +1,10 @@
+data = list(input().split())
+s = 1
+for i in range(1, len(data)):
+    for j in range(i):
+        if data[i] == data[j]:
+            data[i] = -1
+    if data[i] != -1:
+        s = 1 + s            
+print(s)
+

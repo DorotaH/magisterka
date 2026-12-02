@@ -1,0 +1,53 @@
+def dist(cur, king):
+    distance = abs(cur[0] - king[0]) ** 2 + abs(cur[1] - king[1]) ** 2
+    direction = ''
+    if cur[0] > king[0]:
+        direction += 'l'
+    elif cur[0] < king[0]:
+        direction += 'r'
+
+    if king[1] < cur[1]:
+        direction += 'u'
+    elif king[1] > cur[1]:
+        direction += 'd'
+
+    return distance, direction
+
+
+amount = int(input())
+
+king = input().split()
+king = [int(k) for k in king]
+
+all_figurs = {}
+figurs = {}
+for _ in range(amount):
+    figura = input().split()
+    all_figurs[(int(figura[1]), int(figura[2]))] = figura[0]
+
+for key in all_figurs:
+    if key[0] == king[0] or key[1] == king[1] or abs(king[0] - key[0]) == abs(king[1] - key[1]):
+        figurs[key] = all_figurs[key]
+
+nearest = dict.fromkeys(['l', 'lu', 'ld', 'r', 'ru', 'rd', 'u', 'd'], (10 ** 100, '?'))
+
+for key in figurs:
+    distance, direction = dist(key, king)
+    if nearest[direction][0] > distance:
+        nearest[direction] = (distance, figurs[key])
+
+is_shah = False
+
+for key in nearest:
+    if nearest[key][1] in ['Q', 'B'] and len(key) == 2:
+        is_shah = True
+        break
+    if nearest[key][1] in ['Q', 'R'] and len(key) == 1:
+        is_shah = True
+        break
+
+
+if is_shah:
+    print('YES')
+else:
+    print('NO')

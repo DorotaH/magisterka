@@ -1,0 +1,5 @@
+a, b, c = map(int, input().split())
+i, j = abs(a - b), abs(a - c)
+k = abs(b - c)
+lst = sorted([i, j, k])
+print(lst[0] + lst[1])

@@ -1,0 +1,24 @@
+
+
+n = int(input())
+s = input()
+l = list(map(int, input().split()))
+count = 0
+mas = [False for i in range(n)]
+pos = 0
+ans = 'INFINITE'
+for i in range(n):
+    if not mas[pos]:
+        mas[pos] = True
+    else:
+        break
+    if not s[pos] == '<':
+        if pos + l[pos] >= n:
+            ans = 'FINITE'
+        else:
+            pos += l[pos]
+    elif pos - l[pos] < 0:
+        ans =  'FINITE'
+    else:
+        pos -= l[pos]
+print(ans)

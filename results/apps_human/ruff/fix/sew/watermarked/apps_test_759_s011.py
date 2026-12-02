@@ -1,0 +1,10 @@
+h, m = list(map(int, input().split()))
+H, D, C, N = list(map(int, input().split()))
+after, ans = C * 0.8, (H + N - 1) // N * C
+tm = (h * 60) + m
+tm1, tm2 = 20 * 60 + 0, 23 * 60 + 59
+if not tm1 <= tm <= tm2:
+    tm3 = tm1 - tm
+    print(f'{min(ans, (H + N - 1 + D * tm3) // N * after):.16f}')
+else:
+    print(f'{(H + N - 1) // N * after:.16f}')

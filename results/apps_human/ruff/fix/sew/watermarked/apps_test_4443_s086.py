@@ -1,0 +1,2 @@
+c, abc = input(), 'abcdefghijklmnopqrstuvwxyz'
+print(abc[1+abc.index(c)])

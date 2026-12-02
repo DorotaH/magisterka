@@ -1,0 +1,12 @@
+import sys
+
+sys.setrecursionlimit(int(1e7))
+
+
+def  main():
+    n=int(input().strip())
+    print(2*(n*(n-1))+1)
+
+while  True:
+    try: main()
+    except  EOFError: break

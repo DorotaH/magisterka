@@ -1,0 +1,12 @@
+
+import sys
+
+sys.setrecursionlimit(10**9)
+mod = 7 + 10**9
+
+# import sys
+# sys.stdout = open("e:/python/cp/output.txt","w")
+# sys.stdin = open("e:/python/cp/input.txt","r")
+
+s = input()
+print(f"A{s[8].upper()}C")

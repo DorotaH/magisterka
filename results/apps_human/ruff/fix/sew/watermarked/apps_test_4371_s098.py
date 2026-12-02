@@ -1,0 +1,12 @@
+# author:  Taichicchi
+# created: 10.10.2020 23:35:00
+
+
+S = input()
+
+m = 10_000_000
+
+for i in range(3, len(S) + 1):
+    m = min(m, abs(753 - int(S[i - 3:i])))
+
+print(m)
